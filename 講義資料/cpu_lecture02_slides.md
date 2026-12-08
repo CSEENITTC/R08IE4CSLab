@@ -220,7 +220,7 @@ $$\text{EA} = \text{MDR} + \text{RegRx} \pmod{256}$$
 
 | 状態 | `marEn` | `marSel` | `irEn` | `mdrEn` | `mdrSel` | `pcP1` | `aluOutEn` | `grEn` | `memWen` | 次状態 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`sFetch1Addr`** | `!stop` | `0` (`PC`) | | | | | | | | `stop ? 待機 : sFetch1` |
+| **`sFetch1Addr`** | `run` | `0` (`PC`) | | | | | | | | `run ? sFetch1 : 待機` |
 | **`sFetch1`** | | | `1` | | | `1` | | | | `sFetch2Addr` |
 | **`sFetch2Addr`** | `1` | `0` (`PC`) | | | | | | | | `sFetch2` |
 | **`sFetch2`** | | | | `1` | `0` (`Din`) | | | | | `OP` に応じて分岐 |

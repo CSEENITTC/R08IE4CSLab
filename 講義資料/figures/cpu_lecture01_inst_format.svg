@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 155" width="100%" height="100%">
+  <style>
+    .header { font-family: system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif; font-size: 12.5px; font-weight: 700; text-anchor: middle; }
+    .bit-idx { font-family: 'SF Mono', Consolas, Monaco, monospace; font-size: 10.5px; fill: #64748b; text-anchor: middle; font-weight: 600; }
+    .field-title { font-family: 'SF Mono', Consolas, Monaco, monospace; font-size: 14px; font-weight: 700; text-anchor: middle; }
+    .field-sub { font-family: system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+    .width-label { font-family: 'SF Mono', Consolas, Monaco, monospace; font-size: 11px; fill: #334155; text-anchor: middle; font-weight: 600; }
+    .box-op { fill: #faf5ff; stroke: #a855f7; stroke-width: 2; }
+    .box-rd { fill: #eff6ff; stroke: #3b82f6; stroke-width: 2; }
+    .box-rx { fill: #f0fdf4; stroke: #22c55e; stroke-width: 2; }
+    .box-op2 { fill: #fff7ed; stroke: #f97316; stroke-width: 2; }
+    .brace { stroke: #94a3b8; stroke-width: 1.4; fill: none; }
+  </style>
+
+  <!-- Background -->
+  <rect width="820" height="155" fill="#ffffff" rx="10" stroke="#e2e8f0" stroke-width="1.2"/>
+
+  <!-- ==================== BYTE 1: IR (LEFT) ==================== -->
+  <text x="210" y="25" class="header" style="fill:#1e3a8a;">第1バイト（Fetch1 → IR へ格納）</text>
+
+  <!-- Bit indices -->
+  <text x="42" y="45" class="bit-idx">7</text>
+  <text x="192" y="45" class="bit-idx">4</text>
+  <text x="220" y="45" class="bit-idx">3</text>
+  <text x="284" y="45" class="bit-idx">2</text>
+  <text x="312" y="45" class="bit-idx">1</text>
+  <text x="376" y="45" class="bit-idx">0</text>
+
+  <!-- OP [7:4] (4 bit) -->
+  <rect x="26" y="52" width="182" height="58" rx="6" class="box-op"/>
+  <text x="117" y="77" class="field-title" style="fill:#7e22ce;">OP [7:4]</text>
+  <text x="117" y="96" class="field-sub">命令種別 (オペコード)</text>
+
+  <!-- Rd [3:2] (2 bit) -->
+  <rect x="208" y="52" width="92" height="58" rx="4" class="box-rd"/>
+  <text x="254" y="77" class="field-title" style="fill:#1d4ed8;">Rd [3:2]</text>
+  <text x="254" y="96" class="field-sub">レジスタ / 分岐</text>
+
+  <!-- Rx [1:0] (2 bit) -->
+  <rect x="300" y="52" width="92" height="58" rx="6" class="box-rx"/>
+  <text x="346" y="77" class="field-title" style="fill:#15803d;">Rx [1:0]</text>
+  <text x="346" y="96" class="field-sub">修飾モード</text>
+
+  <!-- Width brackets (Byte 1) -->
+  <path d="M 32,116 L 32,122 L 202,122 L 202,116" class="brace"/>
+  <text x="117" y="139" class="width-label">4 bit</text>
+
+  <path d="M 214,116 L 214,122 L 294,122 L 294,116" class="brace"/>
+  <text x="254" y="139" class="width-label">2 bit</text>
+
+  <path d="M 306,116 L 306,122 L 386,122 L 386,116" class="brace"/>
+  <text x="346" y="139" class="width-label">2 bit</text>
+
+  <!-- Plus connector -->
+  <text x="414" y="87" class="field-title" style="fill:#64748b; font-size:20px;">+</text>
+
+  <!-- ==================== BYTE 2: MDR (RIGHT) ==================== -->
+  <text x="615" y="25" class="header" style="fill:#c2410c;">第2バイト（Fetch2 → MDR へ格納）</text>
+
+  <!-- Bit indices -->
+  <text x="452" y="45" class="bit-idx">7</text>
+  <text x="778" y="45" class="bit-idx">0</text>
+
+  <!-- addr / imm [7:0] (8 bit) -->
+  <rect x="436" y="52" width="358" height="58" rx="6" class="box-op2"/>
+  <text x="615" y="77" class="field-title" style="fill:#c2410c;">addr / imm [7:0]</text>
+  <text x="615" y="96" class="field-sub">メモリアドレス / 即値オペランド</text>
+
+  <!-- Width bracket (Byte 2) -->
+  <path d="M 442,116 L 442,122 L 788,122 L 788,116" class="brace"/>
+  <text x="615" y="139" class="width-label">8 bit</text>
+</svg>

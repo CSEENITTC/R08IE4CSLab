@@ -156,7 +156,7 @@ $$\text{jmpCnd} = \text{isJmp} \lor (\text{isJz} \land \text{flgZ})$$
 
 | 状態 | `marEn` | `marSel` | `irEn` | `mdrEn` | `mdrSel` | `pcP1` | `pcJmp` | `aluOutEn` | `grEn` | `flgEn` | `memWen` | 次状態 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`sFetch1Addr`** | `!stop` | `0` | | | | | | | | | | `sFetch1` |
+| **`sFetch1Addr`** | `run` | `0` | | | | | | | | | | `run ? sFetch1 : 待機` |
 | **`sFetch1`** | | | `1` | | | `1` | | | | | | `sFetch2Addr` |
 | **`sFetch2Addr`** | `1` | `0` | | | | | | | | | | `sFetch2` |
 | **`sFetch2`** | | | | `1` | `0` | | | | | | | `OP` で3分岐 |
