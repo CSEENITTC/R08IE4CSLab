@@ -15,39 +15,39 @@ class CpuFetchSpec extends AnyFlatSpec with ChiselScalatestTester {
       dut.io.state.expect(CpuState.sFetch1Addr)
       dut.io.pc.expect(0.U)
 
-      // 命令1 (0x00: 13 42 = LD G0, #0x42) を 1Hz パルスで 1ステートずつ実行 (8 tick)
+      // 命令1 (0x00: 19 91 = LD) を 1Hz パルスで 1ステートずつ実行 (8 tick)
       dut.io.run.poke(true.B)
       stepOneTick() // sFetch1Addr -> sFetch1 (MAR=0x00)
       dut.io.run.poke(false.B)
       dut.io.state.expect(CpuState.sFetch1)
       dut.io.mar.expect(0x00.U)
 
-      stepOneTick() // sFetch1 -> sFetch2Addr (IR=0x13, PC=0x01)
+      stepOneTick() // sFetch1 -> sFetch2Addr (IR=0x19, PC=0x01)
       dut.io.state.expect(CpuState.sFetch2Addr)
-      dut.io.ir.expect(0x13.U)
+      dut.io.ir.expect(0x19.U)
       dut.io.pc.expect(0x01.U)
 
       stepOneTick() // sFetch2Addr -> sFetch2 (MAR=0x01)
       dut.io.state.expect(CpuState.sFetch2)
       dut.io.mar.expect(0x01.U)
 
-      stepOneTick() // sFetch2 -> sOpAddr (MDR=0x42)
+      stepOneTick() // sFetch2 -> sOpAddr (MDR=0x91)
       dut.io.state.expect(CpuState.sOpAddr)
-      dut.io.mdr.expect(0x42.U)
+      dut.io.mdr.expect(0x91.U)
 
       // 残り4 tick (sOpAddr -> sOpRead -> sExec -> sWriteBack -> sFetch1Addr)
       for (_ <- 0 until 4) stepOneTick()
       dut.io.state.expect(CpuState.sFetch1Addr)
       dut.io.pc.expect(0x02.U)
 
-      // 命令2 (0x02: 20 20 = ST G0, 0x20) を 1Hz パルスで 1命令実行 (6 tick)
+      // 命令2 (0x02: 28 82 = ST) を 1Hz パルスで 1命令実行 (6 tick)
       dut.io.run.poke(true.B)
       stepOneTick()
       dut.io.run.poke(false.B)
       for (_ <- 0 until 3) stepOneTick() // sFetch2 -> sStorePrep
       dut.io.state.expect(CpuState.sStorePrep)
-      dut.io.ir.expect(0x20.U)
-      dut.io.mdr.expect(0x20.U)
+      dut.io.ir.expect(0x28.U)
+      dut.io.mdr.expect(0x82.U)
       for (_ <- 0 until 2) stepOneTick() // sStorePrep -> sStore -> sFetch1Addr
       dut.io.state.expect(CpuState.sFetch1Addr)
       dut.io.pc.expect(0x04.U)
