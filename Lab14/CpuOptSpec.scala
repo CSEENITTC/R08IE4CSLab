@@ -3,8 +3,9 @@ import chiseltest._
 import org.scalatest.flatspec.AnyFlatSpec
 
 class CpuOptSpec extends AnyFlatSpec with ChiselScalatestTester {
-  it should "compute sum(1..5) = 15 in exactly 119 cycles (32.8% faster than 177-cycle baseline)" in {
-    test(new Cpu("mem_init.hex")) { dut =>
+  it should "compute sum(1..5) = 15 in exactly 119 cycles via TeCIO" in {
+    test(new TeCIO("mem_init.hex")) { dut =>
+      dut.io.resetSw.poke(false.B)
       dut.io.run.poke(true.B)
 
       var cycles = 0

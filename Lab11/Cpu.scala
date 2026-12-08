@@ -7,22 +7,25 @@ object CpuState extends ChiselEnum {
       sStorePrep, sStore, sBranch = Value
 }
 
-// CPU設計 第3回 (Lab11): ALU統合とライトバック (スケルトン)
-class Cpu(val initHexFile: String = "mem_init.hex") extends Module {
+// CPU設計 第3回 (Lab11): ALU統合とライトバック (スケルトン・メモリ外出し版)
+class Cpu extends Module {
   val io = IO(new Bundle {
-    val run   = Input(Bool())
-    val pc    = Output(UInt(8.W))
-    val g0    = Output(UInt(8.W))
-    val g1    = Output(UInt(8.W))
-    val g2    = Output(UInt(8.W))
-    val sp    = Output(UInt(8.W))
-    val flgC  = Output(Bool())
-    val flgS  = Output(Bool())
-    val flgZ  = Output(Bool())
-    val state = Output(CpuState())
+    val run      = Input(Bool())
+    val memAddr  = Output(UInt(8.W))
+    val memWen   = Output(Bool())
+    val memWdata = Output(UInt(8.W))
+    val memRdata = Input(UInt(8.W))
+    val pc       = Output(UInt(8.W))
+    val g0       = Output(UInt(8.W))
+    val g1       = Output(UInt(8.W))
+    val g2       = Output(UInt(8.W))
+    val sp       = Output(UInt(8.W))
+    val flgC     = Output(Bool())
+    val flgS     = Output(Bool())
+    val flgZ     = Output(Bool())
+    val state    = Output(CpuState())
   })
 
-  val mem = Module(new Memory256(initHexFile))
   val alu = Module(new Alu)
 
   val state     = RegInit(CpuState.sFetch1Addr)
@@ -61,13 +64,12 @@ class Cpu(val initHexFile: String = "mem_init.hex") extends Module {
   val flgEn    = WireDefault(false.B)
   val memWen   = WireDefault(false.B)
 
-  mem.io.addr  := mar
-  mem.io.wen   := memWen
-  mem.io.wdata := mdr
+  // TODO 2: switch(state) に sExec (aluOutEn, flgEn) -> sWriteBack (grEn) を実装
+  // TODO 3: aluOutReg, flgC/S/Z, regs(rd), mar, ir, mdr (io.memRdata) 更新を実装
 
-  // TODO 2: switch(state) を完成させ、sExec で aluOutEn := true.B および
-  //         flgEn := (op =/= Opcode.LD) とし、sWriteBack で grEn := true.B にしてください
-  // TODO 3: aluOutReg := alu.io.out、flgC/S/Z 更新、regs(rd) := aluOutReg を実装してください
+  io.memAddr  := mar
+  io.memWen   := memWen
+  io.memWdata := mdr
 
   io.pc    := pc
   io.g0    := regs(0)

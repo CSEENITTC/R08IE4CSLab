@@ -7,22 +7,25 @@ object CpuState extends ChiselEnum {
       sStorePrep, sStore, sBranch = Value
 }
 
-// CPU設計 第4回 (Lab12): 分岐命令 (JMP / JZ) と9命令CPUの完成 (スケルトン)
-class Cpu(val initHexFile: String = "mem_init.hex") extends Module {
+// CPU設計 第4回 (Lab12): 分岐命令 (JMP / JZ) (スケルトン・メモリ外出し版)
+class Cpu extends Module {
   val io = IO(new Bundle {
-    val run   = Input(Bool())
-    val pc    = Output(UInt(8.W))
-    val g0    = Output(UInt(8.W))
-    val g1    = Output(UInt(8.W))
-    val g2    = Output(UInt(8.W))
-    val sp    = Output(UInt(8.W))
-    val flgC  = Output(Bool())
-    val flgS  = Output(Bool())
-    val flgZ  = Output(Bool())
-    val state = Output(CpuState())
+    val run      = Input(Bool())
+    val memAddr  = Output(UInt(8.W))
+    val memWen   = Output(Bool())
+    val memWdata = Output(UInt(8.W))
+    val memRdata = Input(UInt(8.W))
+    val pc       = Output(UInt(8.W))
+    val g0       = Output(UInt(8.W))
+    val g1       = Output(UInt(8.W))
+    val g2       = Output(UInt(8.W))
+    val sp       = Output(UInt(8.W))
+    val flgC     = Output(Bool())
+    val flgS     = Output(Bool())
+    val flgZ     = Output(Bool())
+    val state    = Output(CpuState())
   })
 
-  val mem = Module(new Memory256(initHexFile))
   val alu = Module(new Alu)
 
   val state     = RegInit(CpuState.sFetch1Addr)
@@ -41,7 +44,7 @@ class Cpu(val initHexFile: String = "mem_init.hex") extends Module {
   val rx    = ir(1, 0)
   val isImm = (rx === 3.U(2.W))
 
-  // TODO 1: isJmp (rd === 0.U), isJz (rd === 1.U), jmpCnd = isJmp || (isJz && flgZ) を定義してください
+  // TODO 1: isJmp, isJz, jmpCnd を定義してください
   val jmpCnd = WireDefault(false.B)
 
   val regRd = regs(rd)
@@ -64,12 +67,12 @@ class Cpu(val initHexFile: String = "mem_init.hex") extends Module {
   val flgEn    = WireDefault(false.B)
   val memWen   = WireDefault(false.B)
 
-  mem.io.addr  := mar
-  mem.io.wen   := memWen
-  mem.io.wdata := mdr
-
-  // TODO 2: switch(state) の sBranch で pcJmp := jmpCnd, pcP1 := !jmpCnd, state := sFetch1Addr を実装
+  // TODO 2: switch(state) に sBranch (pcJmp := jmpCnd, pcP1 := !jmpCnd) を実装
   // TODO 3: PC更新を when(pcJmp) { pc := ea }.elsewhen(pcP1) { pc := pc + 1.U } に拡張
+
+  io.memAddr  := mar
+  io.memWen   := memWen
+  io.memWdata := mdr
 
   io.pc    := pc
   io.g0    := regs(0)

@@ -365,7 +365,7 @@ when(op === "h1".U(4.W)) {
 > 詳細の確認は **`Lab03`**（カウンタ）および **`Lab08/assignment1/Memory256.scala`** を参照してください。
 
 ```scala
-// 1. レジスタの宣言とイネーブル付き更新（PC・MAR・IR・MDR）
+// 1. Cpu 内部: レジスタの宣言とイネーブル付き更新（メモリは外部ポート io.mem* 経由）
 val pc  = RegInit(0.U(8.W))
 val mar = RegInit(0.U(8.W))
 val ir  = RegInit(0.U(8.W))
@@ -373,14 +373,12 @@ val mdr = RegInit(0.U(8.W))
 
 when(pcP1)  { pc  := pc + 1.U }
 when(marEn) { mar := pc }           // 第2回で Mux(marSel, ea, pc) へ拡張
-when(irEn)  { ir  := mem.io.rdata }
-when(mdrEn) { mdr := mem.io.rdata } // 第2回で Mux(mdrSel, regRd, mem.io.rdata) へ拡張
+when(irEn)  { ir  := io.memRdata }
+when(mdrEn) { mdr := io.memRdata }  // 第2回で Mux(mdrSel, regRd, io.memRdata) へ拡張
 
-// 2. 256バイト非同期メモリの接続（アドレスは必ず MAR、書き込みデータは MDR）
-val mem = Module(new Memory256(initHexFile))
-mem.io.addr  := mar
-mem.io.wen   := memWen
-mem.io.wdata := mdr
+io.memAddr  := mar
+io.memWen   := memWen
+io.memWdata := mdr
 ```
 
 <!-- Note:
@@ -390,23 +388,28 @@ mem.io.wdata := mdr
 
 ---
 
-## 15. 実装に必要なChisel文法例: `resetSw`（正論理）による初期化処理
+## 15. 実装に必要なChisel文法例: トップモジュール `TeCIO`（`Cpu` + `Memory256` + `resetSw`）
 
-本CPUでは独立した初期化ステージを設けず、**外部ボタン `resetSw`（正論理: 押下で `true.B`）** を `Cpu` のリセットに接続し、`RegInit` で全レジスタと `state` を同期的に一括初期化します。
+`Cpu` は内部にメモリを持たず、トップモジュール **`TeCIO`** から **`Cpu`** と **`Memory256`** を呼び出して接続します。また、正論理の **`resetSw`** で `Cpu` 内の全 `RegInit` を一括初期化します。
 
 ```scala
-// トップモジュール（FPGA実機ラッパー）での接続例
-class CpuTop extends Module {
+class TeCIO(val initHexFile: String = "mem_init.hex") extends Module {
   val io = IO(new Bundle {
     val resetSw = Input(Bool()) // 外部リセットボタン（正論理: 押すと true.B）
-    // ... その他のスイッチ・LEDポート
+    val run     = Input(Bool()) // Runボタン（ステップ実行）
+    // ... LED・デバッグ出力ポート
   })
 
-  // 正論理の resetSw を Cpu の同期リセットとして接続
-  // -> 押下時のクロックエッジで pc, mar, ir, mdr, regs, フラグ, state が初期値へ復帰
-  val cpu = withReset(io.resetSw) {
-    Module(new Cpu)
-  }
+  // Cpu と Memory256 をそれぞれサブモジュールとして呼び出し
+  val cpu = withReset(io.resetSw || reset.asBool) { Module(new Cpu) }
+  val mem = Module(new Memory256(initHexFile))
+
+  // Cpu <-> Memory256 のバス接続
+  cpu.io.run      := io.run
+  mem.io.addr     := cpu.io.memAddr
+  mem.io.wen      := cpu.io.memWen
+  mem.io.wdata    := cpu.io.memWdata
+  cpu.io.memRdata := mem.io.rdata
 }
 ```
 

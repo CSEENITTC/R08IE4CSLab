@@ -7,22 +7,25 @@ object CpuState extends ChiselEnum {
       sStorePrep, sStore, sBranch = Value
 }
 
-// CPU設計 第4回 (Lab12): 全9命令完成版 CPU (リファレンス実装)
-class Cpu(val initHexFile: String = "mem_init.hex") extends Module {
+// CPU設計 第4回 (Lab12): 全9命令完成版 CPU (リファレンス実装・メモリ外出し版)
+class Cpu extends Module {
   val io = IO(new Bundle {
-    val run   = Input(Bool())
-    val pc    = Output(UInt(8.W))
-    val g0    = Output(UInt(8.W))
-    val g1    = Output(UInt(8.W))
-    val g2    = Output(UInt(8.W))
-    val sp    = Output(UInt(8.W))
-    val flgC  = Output(Bool())
-    val flgS  = Output(Bool())
-    val flgZ  = Output(Bool())
-    val state = Output(CpuState())
+    val run      = Input(Bool())
+    val memAddr  = Output(UInt(8.W))
+    val memWen   = Output(Bool())
+    val memWdata = Output(UInt(8.W))
+    val memRdata = Input(UInt(8.W))
+    val pc       = Output(UInt(8.W))
+    val g0       = Output(UInt(8.W))
+    val g1       = Output(UInt(8.W))
+    val g2       = Output(UInt(8.W))
+    val sp       = Output(UInt(8.W))
+    val flgC     = Output(Bool())
+    val flgS     = Output(Bool())
+    val flgZ     = Output(Bool())
+    val state    = Output(CpuState())
   })
 
-  val mem = Module(new Memory256(initHexFile))
   val alu = Module(new Alu)
 
   val state     = RegInit(CpuState.sFetch1Addr)
@@ -64,20 +67,12 @@ class Cpu(val initHexFile: String = "mem_init.hex") extends Module {
   val flgEn    = WireDefault(false.B)
   val memWen   = WireDefault(false.B)
 
-  mem.io.addr  := mar
-  mem.io.wen   := memWen
-  mem.io.wdata := mdr
-
   switch(state) {
     is(CpuState.sFetch1Addr) {
       when(io.run) { marEn := true.B; marSel := false.B; state := CpuState.sFetch1 }
     }
-    is(CpuState.sFetch1) {
-      irEn := true.B; pcP1 := true.B; state := CpuState.sFetch2Addr
-    }
-    is(CpuState.sFetch2Addr) {
-      marEn := true.B; marSel := false.B; state := CpuState.sFetch2
-    }
+    is(CpuState.sFetch1)     { irEn := true.B; pcP1 := true.B; state := CpuState.sFetch2Addr }
+    is(CpuState.sFetch2Addr) { marEn := true.B; marSel := false.B; state := CpuState.sFetch2 }
     is(CpuState.sFetch2) {
       mdrEn := true.B; mdrSel := false.B
       switch(op) {
@@ -88,39 +83,20 @@ class Cpu(val initHexFile: String = "mem_init.hex") extends Module {
         is(Opcode.JMP_JZ) { state := CpuState.sBranch }
       }
     }
-    is(CpuState.sOpAddr) {
-      marEn := true.B; marSel := true.B; pcP1 := true.B; state := CpuState.sOpRead
-    }
-    is(CpuState.sOpRead) {
-      mdrEn := !isImm; mdrSel := false.B; state := CpuState.sExec
-    }
-    is(CpuState.sExec) {
-      aluOutEn := true.B
-      flgEn    := (op =/= Opcode.LD)
-      state    := CpuState.sWriteBack
-    }
-    is(CpuState.sWriteBack) {
-      grEn  := true.B
-      state := CpuState.sFetch1Addr
-    }
-    is(CpuState.sStorePrep) {
-      marEn := true.B; marSel := true.B; mdrEn := true.B; mdrSel := true.B; state := CpuState.sStore
-    }
-    is(CpuState.sStore) {
-      memWen := true.B; pcP1 := true.B; state := CpuState.sFetch1Addr
-    }
-    is(CpuState.sBranch) {
-      pcJmp := jmpCnd
-      pcP1  := !jmpCnd
-      state := CpuState.sFetch1Addr
-    }
+    is(CpuState.sOpAddr)    { marEn := true.B; marSel := true.B; pcP1 := true.B; state := CpuState.sOpRead }
+    is(CpuState.sOpRead)    { mdrEn := !isImm; mdrSel := false.B; state := CpuState.sExec }
+    is(CpuState.sExec)      { aluOutEn := true.B; flgEn := (op =/= Opcode.LD); state := CpuState.sWriteBack }
+    is(CpuState.sWriteBack) { grEn := true.B; state := CpuState.sFetch1Addr }
+    is(CpuState.sStorePrep) { marEn := true.B; marSel := true.B; mdrEn := true.B; mdrSel := true.B; state := CpuState.sStore }
+    is(CpuState.sStore)     { memWen := true.B; pcP1 := true.B; state := CpuState.sFetch1Addr }
+    is(CpuState.sBranch)    { pcJmp := jmpCnd; pcP1 := !jmpCnd; state := CpuState.sFetch1Addr }
   }
 
   when(pcJmp)    { pc        := ea }
     .elsewhen(pcP1) { pc     := pc + 1.U }
   when(marEn)    { mar       := Mux(marSel, ea, pc) }
-  when(irEn)     { ir        := mem.io.rdata }
-  when(mdrEn)    { mdr       := Mux(mdrSel, regRd, mem.io.rdata) }
+  when(irEn)     { ir        := io.memRdata }
+  when(mdrEn)    { mdr       := Mux(mdrSel, regRd, io.memRdata) }
   when(aluOutEn) { aluOutReg := alu.io.out }
   when(grEn)     { regs(rd)  := aluOutReg }
   when(flgEn) {
@@ -128,6 +104,10 @@ class Cpu(val initHexFile: String = "mem_init.hex") extends Module {
     flgS := alu.io.s
     flgZ := alu.io.z
   }
+
+  io.memAddr  := mar
+  io.memWen   := memWen
+  io.memWdata := mdr
 
   io.pc    := pc
   io.g0    := regs(0)
