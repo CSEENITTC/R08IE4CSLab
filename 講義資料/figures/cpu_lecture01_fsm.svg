@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 385" width="100%" height="100%">
+  <style>
+    .st-title { font-family: 'SF Mono', Consolas, Monaco, monospace; font-size: 12px; font-weight: 700; text-anchor: middle; }
+    .st-sub { font-family: system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif; font-size: 10px; fill: #475569; text-anchor: middle; }
+    .tag { font-family: system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif; font-size: 10.5px; font-weight: 700; }
+    .edge-label { font-family: 'SF Mono', Consolas, Monaco, monospace; font-size: 10px; fill: #334155; font-weight: 600; }
+    .box-fetch { fill: #f0fdf4; stroke: #22c55e; stroke-width: 1.8; rx: 8; filter: url(#shadow); }
+    .box-alu { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1.8; rx: 8; filter: url(#shadow); }
+    .box-st { fill: #fff7ed; stroke: #f97316; stroke-width: 1.8; rx: 8; filter: url(#shadow); }
+    .box-br { fill: #faf5ff; stroke: #a855f7; stroke-width: 1.8; rx: 8; filter: url(#shadow); }
+    .wire-fetch { stroke: #16a34a; stroke-width: 2; fill: none; }
+    .wire-alu { stroke: #2563eb; stroke-width: 2; fill: none; }
+    .wire-st { stroke: #ea580c; stroke-width: 2; fill: none; }
+    .wire-br { stroke: #9333ea; stroke-width: 2; fill: none; }
+    .wire-ret { stroke: #475569; stroke-width: 1.8; fill: none; }
+  </style>
+
+  <defs>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#9333ea"/>
+    </marker>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-6%" width="108%" height="118%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="1" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="860" height="385" fill="#ffffff" rx="10" stroke="#e2e8f0" stroke-width="1.2"/>
+
+  <!-- Section label: Fetch -->
+  <text x="88" y="24" class="tag" style="fill:#15803d;">共通 Fetch サイクル (4サイクル)</text>
+
+  <!-- Reset entry arrow -->
+  <text x="48" y="45" class="edge-label" style="fill:#dc2626;" text-anchor="middle">resetSw</text>
+  <line x1="20" y1="54" x2="84" y2="54" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-gray)"/>
+
+  <!-- ==================== ROW 1: FETCH STATES ==================== -->
+  <!-- sFetch1Addr -->
+  <rect x="88" y="34" width="144" height="50" class="box-fetch"/>
+  <text x="160" y="55" class="st-title" style="fill:#15803d;">sFetch1Addr</text>
+  <text x="160" y="72" class="st-sub">MAR ← PC</text>
+
+  <!-- sFetch1 -->
+  <rect x="272" y="34" width="152" height="50" class="box-fetch"/>
+  <text x="348" y="55" class="st-title" style="fill:#15803d;">sFetch1</text>
+  <text x="348" y="72" class="st-sub">IR ← Mem[MAR], PC+1</text>
+
+  <!-- sFetch2Addr -->
+  <rect x="464" y="34" width="144" height="50" class="box-fetch"/>
+  <text x="536" y="55" class="st-title" style="fill:#15803d;">sFetch2Addr</text>
+  <text x="536" y="72" class="st-sub">MAR ← PC</text>
+
+  <!-- sFetch2 -->
+  <rect x="648" y="34" width="164" height="50" class="box-fetch"/>
+  <text x="730" y="55" class="st-title" style="fill:#15803d;">sFetch2</text>
+  <text x="730" y="72" class="st-sub">MDR ← Mem[MAR] &amp; Decode</text>
+
+  <!-- Fetch transitions -->
+  <line x1="232" y1="59" x2="270" y2="59" class="wire-fetch" marker-end="url(#arr-green)"/>
+  <line x1="424" y1="59" x2="462" y2="59" class="wire-fetch" marker-end="url(#arr-green)"/>
+  <line x1="608" y1="59" x2="646" y2="59" class="wire-fetch" marker-end="url(#arr-green)"/>
+
+  <!-- ==================== DECODE DISTRIBUTION BUS ==================== -->
+  <path d="M 730,84 L 730,108 L 86,108 L 86,317" class="wire-ret"/>
+  <rect x="332" y="98" width="156" height="19" fill="#ffffff" rx="3" stroke="#cbd5e1"/>
+  <text x="410" y="111" class="edge-label" text-anchor="middle">IR[7:4] (OP) で 3分岐</text>
+
+  <!-- ==================== ROW 2: LD / ALU PATH (BLUE, 8 cycles total) ==================== -->
+  <text x="158" y="138" class="tag" style="fill:#1d4ed8;">LD / ADD / SUB / AND / OR / XOR（計 8サイクル）</text>
+
+  <!-- sOpAddr -->
+  <rect x="158" y="146" width="134" height="50" class="box-alu"/>
+  <text x="225" y="167" class="st-title" style="fill:#1d4ed8;">sOpAddr</text>
+  <text x="225" y="184" class="st-sub">MAR ← EA, PC+1</text>
+
+  <!-- sOpRead -->
+  <rect x="320" y="146" width="144" height="50" class="box-alu"/>
+  <text x="392" y="167" class="st-title" style="fill:#1d4ed8;">sOpRead</text>
+  <text x="392" y="184" class="st-sub">!isImm: MDR←Mem[MAR]</text>
+
+  <!-- sExec -->
+  <rect x="492" y="146" width="142" height="50" class="box-alu"/>
+  <text x="563" y="167" class="st-title" style="fill:#1d4ed8;">sExec</text>
+  <text x="563" y="184" class="st-sub">aluOutReg←ALU, Flg</text>
+
+  <!-- sWriteBack -->
+  <rect x="662" y="146" width="142" height="50" class="box-alu"/>
+  <text x="733" y="167" class="st-title" style="fill:#1d4ed8;">sWriteBack</text>
+  <text x="733" y="184" class="st-sub">regs(rd) ← aluOutReg</text>
+
+  <!-- ALU path arrows -->
+  <circle cx="86" cy="171" r="3.5" fill="#2563eb"/>
+  <line x1="86" y1="171" x2="156" y2="171" class="wire-alu" marker-end="url(#arr-blue)"/>
+  <line x1="292" y1="171" x2="318" y2="171" class="wire-alu" marker-end="url(#arr-blue)"/>
+  <line x1="464" y1="171" x2="490" y2="171" class="wire-alu" marker-end="url(#arr-blue)"/>
+  <line x1="634" y1="171" x2="660" y2="171" class="wire-alu" marker-end="url(#arr-blue)"/>
+
+  <!-- ==================== ROW 3: ST PATH (ORANGE, 6 cycles total) ==================== -->
+  <text x="158" y="216" class="tag" style="fill:#c2410c;">ST 命令（計 6サイクル）</text>
+
+  <!-- sStorePrep -->
+  <rect x="158" y="224" width="176" height="50" class="box-st"/>
+  <text x="246" y="245" class="st-title" style="fill:#c2410c;">sStorePrep</text>
+  <text x="246" y="262" class="st-sub">MAR ← EA, MDR ← regRd</text>
+
+  <!-- sStore -->
+  <rect x="374" y="224" width="176" height="50" class="box-st"/>
+  <text x="462" y="245" class="st-title" style="fill:#c2410c;">sStore</text>
+  <text x="462" y="262" class="st-sub">Mem[MAR] ← MDR, PC+1</text>
+
+  <!-- ST path arrows -->
+  <circle cx="86" cy="249" r="3.5" fill="#ea580c"/>
+  <line x1="86" y1="249" x2="156" y2="249" class="wire-st" marker-end="url(#arr-orange)"/>
+  <line x1="334" y1="249" x2="372" y2="249" class="wire-st" marker-end="url(#arr-orange)"/>
+
+  <!-- ==================== ROW 4: JMP / JZ PATH (PURPLE, 5 cycles total) ==================== -->
+  <text x="158" y="294" class="tag" style="fill:#7e22ce;">JMP / JZ 命令（計 5サイクル）</text>
+
+  <!-- sBranch -->
+  <rect x="158" y="302" width="236" height="48" class="box-br"/>
+  <text x="276" y="322" class="st-title" style="fill:#7e22ce;">sBranch</text>
+  <text x="276" y="339" class="st-sub">jmpCnd ? PC ← EA : PC ← PC+1</text>
+
+  <!-- Branch path arrow -->
+  <line x1="86" y1="317" x2="86" y2="326" class="wire-br"/>
+  <line x1="86" y1="326" x2="156" y2="326" class="wire-br" marker-end="url(#arr-purple)"/>
+
+  <!-- ==================== RETURN BUS TO sFetch1Addr ==================== -->
+  <!-- Merge right ends at x=834 -->
+  <line x1="804" y1="171" x2="834" y2="171" class="wire-ret"/>
+  <line x1="550" y1="249" x2="834" y2="249" class="wire-ret"/>
+  <circle cx="834" cy="249" r="3.5" fill="#475569"/>
+  <line x1="394" y1="326" x2="834" y2="326" class="wire-ret"/>
+  <circle cx="834" cy="326" r="3.5" fill="#475569"/>
+
+  <!-- Right vertical -> Bottom -> Left vertical -> sFetch1Addr -->
+  <path d="M 834,171 L 834,368 L 42,368 L 42,72 L 86,72" class="wire-ret" marker-end="url(#arr-gray)"/>
+  <rect x="356" y="358" width="168" height="19" fill="#ffffff" rx="3" stroke="#cbd5e1"/>
+  <text x="440" y="371" class="edge-label" text-anchor="middle">次命令のため sFetch1Addr へ復帰</text>
+</svg>

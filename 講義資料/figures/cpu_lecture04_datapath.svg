@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 445" width="100%" height="100%">
+  <style>
+    .title { font-family: system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif; font-size: 13px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+    .subtitle { font-family: system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif; font-size: 10px; fill: #475569; text-anchor: middle; }
+    .box-label { font-family: system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif; font-size: 11.5px; font-weight: 700; fill: #1e3a8a; }
+    .wire-label { font-family: 'SF Mono', Consolas, Monaco, monospace; font-size: 10px; fill: #1d4ed8; font-weight: 600; }
+    .addr-label { font-family: 'SF Mono', Consolas, Monaco, monospace; font-size: 10px; fill: #c2410c; font-weight: 600; }
+    .ctrl-label { font-family: 'SF Mono', Consolas, Monaco, monospace; font-size: 10px; fill: #7e22ce; font-weight: 600; }
+    .flg-label { font-family: 'SF Mono', Consolas, Monaco, monospace; font-size: 10px; fill: #dc2626; font-weight: 700; }
+    .wire { stroke: #2563eb; stroke-width: 2; fill: none; }
+    .wire-addr { stroke: #ea580c; stroke-width: 2; fill: none; }
+    .wire-ctrl { stroke: #9333ea; stroke-width: 1.6; stroke-dasharray: 4,3; fill: none; }
+    .wire-flg { stroke: #dc2626; stroke-width: 2; fill: none; }
+    .box-cpu { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 6,4; rx: 10; }
+    .box-comb { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1.8; rx: 8; filter: url(#shadow); }
+    .box-seq { fill: #f0fdf4; stroke: #22c55e; stroke-width: 1.8; rx: 6; filter: url(#shadow); }
+    .box-ctrl { fill: #faf5ff; stroke: #a855f7; stroke-width: 1.8; rx: 8; filter: url(#shadow); }
+    .box-mem { fill: #fff7ed; stroke: #f97316; stroke-width: 1.8; rx: 8; filter: url(#shadow); }
+    .box-ea { fill: #fff7ed; stroke: #f97316; stroke-width: 1.6; rx: 6; filter: url(#shadow); }
+    .box-flg { fill: #fef2f2; stroke: #ef4444; stroke-width: 1.8; rx: 6; filter: url(#shadow); }
+    .box-mux { fill: #ffffff; stroke: #3b82f6; stroke-width: 1.6; }
+  </style>
+
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#9333ea"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-6%" width="108%" height="118%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="1" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="880" height="445" fill="#ffffff" rx="10" stroke="#e2e8f0" stroke-width="1.2"/>
+
+  <!-- CPU Core Frame (Left) -->
+  <rect x="16" y="12" width="676" height="420" class="box-cpu"/>
+  <text x="32" y="31" class="box-label">CPU Core（全9命令完成版）</text>
+
+  <!-- ==================== RIGHT: MEMORY256 ==================== -->
+  <rect x="722" y="32" width="140" height="378" class="box-mem"/>
+  <text x="792" y="56" class="title" style="fill:#c2410c;">Memory256</text>
+  <text x="792" y="72" class="subtitle">256B 非同期読出</text>
+  <line x1="736" y1="80" x2="848" y2="80" stroke="#fed7aa" stroke-width="1"/>
+  <!-- Memory port labels (Left edge) -->
+  <text x="730" y="98" class="ctrl-label">wen</text>
+  <text x="730" y="168" class="addr-label">addr</text>
+  <text x="730" y="246" class="wire-label">rdata</text>
+  <text x="730" y="318" class="wire-label">wdata</text>
+
+  <!-- ==================== TOP ROW: CONTROL UNIT ==================== -->
+  <rect x="44" y="36" width="590" height="66" class="box-ctrl"/>
+  <text x="339" y="57" class="title" style="fill:#7e22ce;">Control Unit (Decoder + Moore型 FSM)</text>
+  <line x1="68" y1="66" x2="610" y2="66" stroke="#d8b4fe" stroke-width="1"/>
+  <text x="339" y="81" class="ctrl-label" text-anchor="middle">marEn, marSel, irEn, mdrEn, mdrSel, pcP1, pcJmp</text>
+  <text x="339" y="95" class="ctrl-label" text-anchor="middle">aluOutEn, grEn, flgEn, memWen</text>
+
+  <!-- Control Unit -> Memory256.wen -->
+  <line x1="634" y1="94" x2="720" y2="94" class="wire-ctrl" marker-end="url(#arrow-purple)"/>
+  <text x="676" y="86" class="ctrl-label" text-anchor="middle">memWen</text>
+
+  <!-- Control Unit -> Datapath downward arrows -->
+  <line x1="464" y1="102" x2="464" y2="128" class="wire-ctrl" marker-end="url(#arrow-purple)"/>
+  <line x1="572" y1="102" x2="572" y2="136" class="wire-ctrl" marker-end="url(#arrow-purple)"/>
+  <text x="518" y="120" class="ctrl-label" text-anchor="middle">制御信号群</text>
+
+  <!-- ==================== ROW 2: PC, EA ADDER, MAR MUX, MAR ==================== -->
+  <!-- PC -->
+  <rect x="284" y="116" width="118" height="42" class="box-seq"/>
+  <text x="343" y="135" class="title" style="fill:#15803d;">PC</text>
+  <text x="343" y="150" class="subtitle">(pcP1, pcJmp)</text>
+
+  <!-- Rx MUX (0 / G1 / G2) -->
+  <text x="206" y="162" class="addr-label" text-anchor="middle">Rx選択</text>
+  <polygon points="190,168 190,214 222,204 222,178" class="box-mux" style="stroke:#ea580c;" filter="url(#shadow)"/>
+  <text x="205" y="195" class="subtitle" style="font-weight:700; fill:#c2410c;">MUX</text>
+  <text x="182" y="182" class="addr-label" text-anchor="end">0 / G1</text>
+  <text x="182" y="204" class="addr-label" text-anchor="end">G2</text>
+
+  <!-- EA Adder (+) -->
+  <rect x="256" y="170" width="146" height="42" class="box-ea"/>
+  <text x="329" y="189" class="title" style="fill:#c2410c;">EA 加算器 (+)</text>
+  <text x="329" y="204" class="subtitle">EA = MDR + regRx</text>
+
+  <!-- EA -> PC (Branch target feedback when pcJmp=1) -->
+  <line x1="343" y1="170" x2="343" y2="160" class="wire-addr" marker-end="url(#arrow-orange)"/>
+
+  <!-- MAR MUX -->
+  <polygon points="448,136 448,192 480,182 480,146" class="box-mux" filter="url(#shadow)"/>
+  <text x="463" y="168" class="subtitle" style="font-weight:700; fill:#1e40af;">MUX</text>
+  <text x="464" y="205" class="ctrl-label" text-anchor="middle">marSel</text>
+
+  <!-- MAR -->
+  <rect x="520" y="140" width="102" height="48" class="box-seq"/>
+  <text x="571" y="161" class="title" style="fill:#15803d;">MAR</text>
+  <text x="571" y="178" class="subtitle">(marEn)</text>
+
+  <!-- Address Wires -->
+  <line x1="222" y1="191" x2="254" y2="191" class="wire-addr" marker-end="url(#arrow-orange)"/>
+  <path d="M 402,137 L 424,137 L 424,150 L 446,150" class="wire-addr" marker-end="url(#arrow-orange)"/>
+  <path d="M 402,191 L 424,191 L 424,178 L 446,178" class="wire-addr" marker-end="url(#arrow-orange)"/>
+  <line x1="480" y1="164" x2="518" y2="164" class="wire-addr" marker-end="url(#arrow-orange)"/>
+  <line x1="622" y1="164" x2="720" y2="164" class="wire-addr" marker-end="url(#arrow-orange)"/>
+
+  <!-- ==================== ROW 3: IR -> CONTROL UNIT ==================== -->
+  <!-- IR -->
+  <rect x="500" y="218" width="122" height="48" class="box-seq"/>
+  <text x="561" y="239" class="title" style="fill:#15803d;">IR</text>
+  <text x="561" y="255" class="subtitle">OP | Rd | Rx (irEn)</text>
+
+  <!-- Memory256.rdata -> IR -->
+  <line x1="722" y1="242" x2="624" y2="242" class="wire" marker-end="url(#arrow-blue)"/>
+  <circle cx="656" cy="242" r="3.5" fill="#2563eb"/>
+
+  <!-- IR -> Control Unit (x=120, zero crossing with PC/EA/MUX and flgZ!) -->
+  <path d="M 500,242 L 120,242 L 120,104" class="wire" marker-end="url(#arrow-blue)"/>
+  <rect x="268" y="232" width="88" height="19" fill="#ffffff" rx="3" stroke="#bfdbfe"/>
+  <text x="312" y="245" class="wire-label" text-anchor="middle">OP, Rd, Rx</text>
+
+  <!-- ==================== ROW 4: FLAGS, REGS, MDR MUX, MDR, ALU, aluOutReg ==================== -->
+  <!-- Flag Registers (Leftmost, feeds flgZ straight up to Control Unit!) -->
+  <rect x="30" y="286" width="84" height="58" class="box-flg"/>
+  <text x="72" y="308" class="title" style="fill:#b91c1c; font-size:12px;">Flags</text>
+  <text x="72" y="324" class="subtitle">C, S, Z</text>
+  <text x="72" y="337" class="subtitle">(flgEn)</text>
+
+  <!-- flgZ Feedback -> Control Unit (Straight up along x=72, zero crossing!) -->
+  <line x1="72" y1="286" x2="72" y2="104" class="wire-flg" marker-end="url(#arrow-red)"/>
+  <rect x="38" y="182" width="68" height="19" fill="#ffffff" rx="3" stroke="#fca5a5"/>
+  <text x="72" y="195" class="flg-label" text-anchor="middle">flgZ (JZ)</text>
+
+  <!-- General Purpose Registers (G0..SP) -->
+  <rect x="136" y="286" width="150" height="64" class="box-comb"/>
+  <text x="211" y="308" class="title" style="fill:#1e40af; font-size:12.5px;">汎用レジスタ群</text>
+  <text x="211" y="325" class="subtitle">G0, G1, G2, SP</text>
+  <text x="211" y="340" class="subtitle">(grEn: sWriteBack)</text>
+
+  <!-- MDR MUX -->
+  <text x="454" y="286" class="ctrl-label" text-anchor="middle">mdrSel</text>
+  <polygon points="438,292 438,344 470,334 470,302" class="box-mux" filter="url(#shadow)"/>
+  <text x="453" y="322" class="subtitle" style="font-weight:700; fill:#1e40af;">MUX</text>
+
+  <!-- MDR -->
+  <rect x="520" y="292" width="102" height="48" class="box-seq"/>
+  <text x="571" y="313" class="title" style="fill:#15803d;">MDR</text>
+  <text x="571" y="330" class="subtitle">(mdrEn)</text>
+
+  <!-- rdata branch -> MDR MUX (top input) -->
+  <path d="M 656,242 L 656,274 L 414,274 L 414,306 L 436,306" class="wire" marker-end="url(#arrow-blue)"/>
+
+  <!-- Regs (regRd) -> MDR MUX (bottom input) & branch down to Alu.inA -->
+  <line x1="286" y1="326" x2="436" y2="326" class="wire" marker-end="url(#arrow-blue)"/>
+  <rect x="336" y="316" width="84" height="18" fill="#ffffff" rx="3" stroke="#bfdbfe"/>
+  <text x="378" y="329" class="wire-label" text-anchor="middle">regRd (ST)</text>
+
+  <!-- MDR MUX -> MDR -->
+  <line x1="470" y1="316" x2="518" y2="316" class="wire" marker-end="url(#arrow-blue)"/>
+
+  <!-- MDR -> Memory256.wdata -->
+  <line x1="622" y1="316" x2="720" y2="316" class="wire" marker-end="url(#arrow-blue)"/>
+  <text x="671" y="308" class="wire-label" text-anchor="middle">wdata</text>
+
+  <!-- ==================== ROW 5: ALU & aluOutReg (sExec -> sWriteBack) ==================== -->
+  <!-- ALU -->
+  <rect x="366" y="366" width="128" height="48" class="box-comb"/>
+  <text x="430" y="387" class="title" style="fill:#1e40af;">Alu (組合せ)</text>
+  <text x="430" y="403" class="subtitle">ADD/SUB/AND/OR/XOR</text>
+
+  <!-- aluOutReg -->
+  <rect x="198" y="370" width="114" height="40" class="box-seq"/>
+  <text x="255" y="387" class="title" style="fill:#15803d; font-size:12px;">aluOutReg</text>
+  <text x="255" y="402" class="subtitle">(aluOutEn: sExec)</text>
+
+  <!-- regRd -> Alu.inA (branch from x=316, y=326) -->
+  <circle cx="316" cy="326" r="3.5" fill="#2563eb"/>
+  <path d="M 316,326 L 316,378 L 364,378" class="wire" marker-end="url(#arrow-blue)"/>
+
+  <!-- MDR -> Alu.inB -->
+  <path d="M 571,340 L 571,390 L 496,390" class="wire" marker-end="url(#arrow-blue)"/>
+  <text x="536" y="382" class="wire-label" text-anchor="middle">inB (MDR)</text>
+
+  <!-- Alu.out -> aluOutReg -> Regs -->
+  <line x1="366" y1="392" x2="314" y2="392" class="wire" marker-end="url(#arrow-blue)"/>
+  <path d="M 198,390 L 166,390 L 166,352" class="wire" marker-end="url(#arrow-blue)"/>
+
+  <!-- Alu.(c,s,z) -> Flags (red line along bottom y=422 -> x=72 -> Flags bottom) -->
+  <path d="M 430,414 L 430,424 L 72,424 L 72,346" class="wire-flg" marker-end="url(#arrow-red)"/>
+  <rect x="96" y="413" width="60" height="17" fill="#ffffff" rx="3" stroke="#fca5a5"/>
+  <text x="126" y="425" class="flg-label" text-anchor="middle">c, s, z</text>
+</svg>
