@@ -29,8 +29,8 @@ class TeCIO(val initHexFile: String = "mem_init.hex", val clkFreq: Int = 9000000
   }
   val mem = Module(new Memory256(initHexFile))
 
-  // 3. OneHzPulse -> Cpu.tick および Cpu <-> Memory256 接続
-  cpu.io.tick     := oneHz.io.oneHzPulse
+  // 3. OneHzPulse -> Cpu.en および Cpu <-> Memory256 接続
+  cpu.io.en       := oneHz.io.oneHzPulse
   cpu.io.run      := io.run
   mem.io.addr     := cpu.io.memAddr
   mem.io.wen      := cpu.io.memWen

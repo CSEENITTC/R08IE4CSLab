@@ -18,11 +18,11 @@ object CpuState extends ChiselEnum {
       sStorePrep, sStore, sBranch = Value
 }
 
-// CPU設計 第1回 (Lab09): CPUコア単体（1Hzパルス tick イネーブル対応・スケルトン）
+// CPU設計 第1回 (Lab09): CPUコア単体（1Hzパルス en イネーブル対応・スケルトン）
 class Cpu extends Module {
   val io = IO(new Bundle {
     // 制御入力
-    val tick     = Input(Bool())         // 1Hzパルス (OneHzGenerator.io.oneHzPulse)
+    val en       = Input(Bool())         // 1Hzパルス (OneHzGenerator.io.oneHzPulse)
     val run      = Input(Bool())         // Runボタン (sFetch1Addr で true のとき1命令開始)
     // 外部メモリ (Memory256) 接続ポート
     val memAddr  = Output(UInt(8.W))
@@ -51,7 +51,7 @@ class Cpu extends Module {
   val pcP1   = WireDefault(false.B)
   val memWen = WireDefault(false.B)
 
-  // TODO 1: when(io.tick) の中で switch(state) を実装してください
+  // TODO 1: when(io.en) の中で switch(state) を実装してください
   //         (1Hzパルスが来たクロックエッジでのみ1ステートずつ進むように制御)
   // TODO 2: pcP1, marEn, irEn, mdrEn に応じたレジスタ更新 (io.memRdata を参照) を実装してください
 

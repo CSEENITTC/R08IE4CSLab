@@ -400,11 +400,13 @@ class TeCIO(val initHexFile: String = "mem_init.hex") extends Module {
     // ... LED・デバッグ出力ポート
   })
 
-  // Cpu と Memory256 をそれぞれサブモジュールとして呼び出し
-  val cpu = withReset(io.resetSw || reset.asBool) { Module(new Cpu) }
-  val mem = Module(new Memory256(initHexFile))
+  // OneHzGenerator, Cpu, Memory256 をそれぞれサブモジュールとして呼び出し
+  val oneHz = Module(new OneHzGenerator(clkFreq))
+  val cpu   = withReset(io.resetSw || reset.asBool) { Module(new Cpu) }
+  val mem   = Module(new Memory256(initHexFile))
 
-  // Cpu <-> Memory256 のバス接続
+  // 1Hzパルス (io.en) および Cpu <-> Memory256 のバス接続
+  cpu.io.en       := oneHz.io.oneHzPulse
   cpu.io.run      := io.run
   mem.io.addr     := cpu.io.memAddr
   mem.io.wen      := cpu.io.memWen
@@ -428,12 +430,11 @@ FPGAのボタン（正論理の `resetSw`）からCPU全体をリセットする
 学生の皆さんには、以下の構成を持つ**CPU設計用スケルトンプロジェクト**を配布します。
 
 - **`Cpu.scala`**:
-  - 外部観測用デバッグ出力ポート（`pc`, `mar`, `ir`, `mdr`, `state` 等）が定義済み。
-  - **TODO 1**: 状態列挙体（`CpuState`）と状態レジスタの定義
-  - **TODO 2**: `pc`, `mar`, `ir`, `mdr` レジスタと `Memory256` の接続
-  - **TODO 3**: `sFetch1Addr` → `sFetch1` → `sFetch2Addr` → `sFetch2` の制御信号生成と、`op` に基づく次状態デコード
-- **`Memory256.scala`**: 第8回と同じ256バイト非同期読み出しメモリ（初期値ファイル読み込み対応）。
-- **`CpuFetchSpec.scala`**: Fetchサイクルと状態遷移を検証するテストベンチ。
+  - 外部メモリポート（`memAddr/memWen/memWdata/memRdata`）と `io.en`（1Hzパルス）・`io.run` が定義済み。
+  - **TODO 1**: `when(io.en)` 内で `switch(state)`（`sFetch1Addr` → `sFetch1` → `sFetch2Addr` → `sFetch2` と実行状態骨格）を実装
+  - **TODO 2**: `pc`, `mar`, `ir`, `mdr` の更新ロジック（`io.memRdata` 参照）を実装
+- **`TeCIO.scala` / `TeCIO.ucf` / `OneHzGenerator.scala` / `Memory256.scala`**: `OneHzGenerator`（1Hzパルス）＋ `Cpu` ＋ `Memory256` を接続するトップモジュールとTeCボード用ピン制約。
+- **`CpuFetchSpec.scala`**: Fetchサイクル・ステップ実行・VCD波形出力を検証するテストベンチ。
 
 <div class="box">
 <b>デバッグのコツ</b>: テストベンチで 1サイクルごとに <code>state</code>・<code>pc</code>・<code>mar</code>・<code>ir</code>・<code>mdr</code> を <code>peek()</code> 表示し、スライド10のタイミングチャートと突き合わせよう。
