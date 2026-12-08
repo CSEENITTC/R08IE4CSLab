@@ -1,0 +1,14 @@
+; 1 + 2 + 3 + 4 + 5 = 15 (0x0F) を計算するアセンブリプログラム
+start:  LD   G0, #0        ; G0 = 合計
+        LD   G1, #5        ; G1 = カウンタ
+loop:   ST   G1, tmp       ; 一時保存
+        ADD  G0, tmp       ; G0 += tmp
+        SUB  G1, #1        ; G1 -= 1 (G1 == 0 なら Z = 1)
+        JZ   done          ; 前方参照ラベル
+        JMP  loop          ; 後方参照ラベル
+done:   ST   G0, sum
+halt:   JMP  halt
+
+        ORG  0x20
+tmp:    DS   1
+sum:    DS   1
