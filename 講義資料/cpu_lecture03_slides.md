@@ -71,7 +71,7 @@ CPU設計の第3回へようこそ。
 | **`ADD`** | `0011` (`0x3`) | `Reg[Rd] ← Reg[Rd] + operand` | ◎ 更新 |
 | **`SUB`** | `0100` (`0x4`) | `Reg[Rd] ← Reg[Rd] - operand` | ◎ 更新 |
 | **`AND`** | `0110` (`0x6`) | `Reg[Rd] ← Reg[Rd] & operand` | ◎ 更新 |
-| **`OR`** | `0111` (`0x7`) | `Reg[Rd] ← Reg[Rd] | operand` | ◎ 更新 |
+| **`OR`** | `0111` (`0x7`) | `Reg[Rd] ← Reg[Rd] \| operand` | ◎ 更新 |
 | **`XOR`** | `1000` (`0x8`) | `Reg[Rd] ← Reg[Rd] ^ operand` | ◎ 更新 |
 | *（参考）`LD`* | *`0001` (`0x1`)* | *`Reg[Rd] ← operand`（スルー出力）* | **× 更新しない** |
 
