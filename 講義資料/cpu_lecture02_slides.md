@@ -37,7 +37,8 @@ style: |
   4. 実効アドレス（Effective Address: `EA`）の計算回路
   5. `LD` 命令のサイクル別動作（`sOpAddr` → `sOpRead` → `sExec`）
   6. `ST` 命令のサイクル別動作（`sStorePrep` → `sStore`）
-  7. 実装に必要なChisel文法例と配布スケルトンの確認
+  7. 実機デバッグ用LED表示切替（`break_sw` / `step_sw`）
+  8. 実装に必要なChisel文法例と配布スケルトンの確認
 
 <!-- Note:
 CPU設計の第2回へようこそ。
@@ -326,7 +327,36 @@ when(grEn)     { regs(rd)  := aluOutReg }
 
 ---
 
-## 13. 配布スケルトンの拡張ポイント
+## 13. 実機デバッグ用LED表示切替（`break_sw` / `step_sw`）
+
+汎用レジスタ（`G0`〜`G3`）が加わるため、トップモジュール `TeCIO` では **`break_sw`**（`P14`）と **`step_sw`**（`P15`）の2ビットで `AddrLED` と `DataLED` の表示内容を切り替えます。
+
+| `break_sw` (`P14`) | `step_sw` (`P15`) | 選択値 | `AddrLED` 表示 | `DataLED` 表示 |
+| :---: | :---: | :---: | :--- | :--- |
+| `0` | `0` | **`00`** | `PC` | `state`（状態番号） |
+| `0` | `1` | **`01`** | `PC` | `IR` |
+| `1` | `0` | **`10`** | `G0` | `G1` |
+| `1` | `1` | **`11`** | `G2` | `G3`（`SP`） |
+
+```scala
+// 文法例: 2つのスイッチを連結し、MuxLookup で表示信号を選択（TeCボードLEDは負論理なので ~ で反転）
+val ledSel = Cat(io.breakSw, io.stepSw)
+val addrVal = MuxLookup(ledSel, cpu.io.pc)(Seq(
+  "b00".U -> cpu.io.pc,   "b01".U -> cpu.io.pc,
+  "b10".U -> cpu.io.g0,   "b11".U -> cpu.io.g2
+))
+// DataLED 側も同様に state.asUInt / ir / g1 / g3(sp) を選択し、~addrVal / ~dataVal で出力
+```
+
+<!-- Note:
+第2回からは汎用レジスタが4本増えるため、FPGA実機上で `PC`・`state`・`IR` だけでなく `G0`〜`G3`（`G3` は `SP` と同一）の中身もLEDで確認できるようにします。
+`break_sw`（上位ビット: P14）と `step_sw`（下位ビット: P15）を `Cat(io.breakSw, io.stepSw)` で2ビットに連結し、`MuxLookup` で `AddrLED` と `DataLED` に出す値を切り替えます。
+`state` は `ChiselEnum` 型なので、8ビットLEDへ出す際は `.asUInt` で `UInt` に変換する点と、TeCボードのLEDは負論理（0で点灯）なので最後に `~` でビット反転する点を忘れないでください。
+-->
+
+---
+
+## 14. 配布スケルトンの拡張ポイント
 
 第1回のコードをベースに、第2回では以下の TODO 箇所を実装します。
 
@@ -338,15 +368,16 @@ when(grEn)     { regs(rd)  := aluOutReg }
 4. **制御部の拡張**:
    - `sOpAddr` / `sOpRead` / `sExec` / `sWriteBack`（`LD` 経路）の制御信号を設定
    - `sStorePrep` / `sStore`（`ST` 経路）の制御信号を設定
+5. **`TeCIO` のLED表示切替**: `break_sw` / `step_sw` に応じて `AddrLED` / `DataLED` の出力を切り替え。
 
 <!-- Note:
-スケルトンの拡張ポイント4点です。
-スライド9の制御真理値表と1対1で対応しているので、表を見ながら1状態ずつ丁寧に実装してください。
+スケルトンの拡張ポイント5点です。
+スライド9の制御真理値表とスライド13のLED切替表を見ながら、1つずつ丁寧に実装してください。
 -->
 
 ---
 
-## 14. 動作検証用プログラムの例（ハンドアセンブル）
+## 15. 動作検証用プログラムの例（ハンドアセンブル）
 
 テストベンチで確認するミニプログラムの例です（`mem_init.hex` に記述）。
 
@@ -367,7 +398,7 @@ when(grEn)     { regs(rd)  := aluOutReg }
 
 ---
 
-## 15. よくあるバグとトラブルシューティング
+## 16. よくあるバグとトラブルシューティング
 
 | 症状 | 考えられる原因 | チェック箇所 |
 | :--- | :--- | :--- |
@@ -382,17 +413,19 @@ when(grEn)     { regs(rd)  := aluOutReg }
 
 ---
 
-## 16. 第2回のまとめと設計チェックリスト
+## 17. 第2回のまとめと設計チェックリスト
 
 ### 本日のまとめ
 1. 汎用レジスタ4本（`G0, G1, G2, SP`）を `VecInit` で構築し、実効アドレス `EA = MDR + RegRx` を実装した。
 2. `LD`（`sOpAddr` → `sOpRead` → `sExec` → `sWriteBack`: 8サイクル）と `ST`（`sStorePrep` → `sStore`: 6サイクル）を `MAR` / `MDR` 経由で実装した。
 3. `sStorePrep` で `MAR ← EA` と `MDR ← regRd` を同一エッジで同時設定する同期レジスタの挙動を習得した。
+4. `TeCIO` で `break_sw` / `step_sw` による `AddrLED` / `DataLED` の4モード表示切替を設計した。
 
 ### 演習前のセルフチェック
 - [ ] `LD` の即値モード (`Rx = 11`) で `MDR` が上書きされない設計になっているか？
 - [ ] `ST` の `sStorePrep` で `marEn`, `marSel`, `mdrEn`, `mdrSel` のすべてが `true.B` か？
 - [ ] `mem.io.addr := mar` および `mem.io.wdata := mdr` の原則が保たれているか？
+- [ ] `break_sw` / `step_sw` の4通り（`00`〜`11`）で `AddrLED` / `DataLED` が正しく切り替わるか？
 
 <!-- Note:
 第2回のまとめです。
@@ -401,13 +434,14 @@ when(grEn)     { regs(rd)  := aluOutReg }
 
 ---
 
-## 17. 本日の演習課題（90分）
+## 18. 本日の演習課題（90分）
 
 ### 基本問題（必須・目安 45〜50分）
-配布スケルトンに **`LD` 命令と `ST` 命令** を実装し、テストベンチで動作を検証せよ。
+配布スケルトンに **`LD` 命令と `ST` 命令** および **LED表示切替** を実装し、テストベンチで動作を検証せよ。
 1. 汎用レジスタ `G0`, `G1`, `G2`, `SP`（4本 × 8ビット）を実装する。
 2. 実効アドレス計算回路 `EA = MDR + RegRx` と `MAR` / `MDR` の入力MUXを実装する。
 3. `LD`（即値モード・直接モード）および `ST`（直接モード）を実装し、テストプログラム（即値ロード → メモリへストア → 別レジスタへロード）がパスすることを確認する。
+4. `TeCIO` に `break_sw` / `step_sw` による `AddrLED` / `DataLED` の表示切替（`00`: `PC`/`state`, `01`: `PC`/`IR`, `10`: `G0`/`G1`, `11`: `G2`/`G3`）を実装する。
 
 ### 発展問題（必須・目安 30〜35分）
 - インデックス修飾モード（`Rx = 01: G1`, `Rx = 10: G2`）を用いて、メモリ番地 `0x20`〜`0x22` に配置された3バイトのデータを `0x30`〜`0x32` へコピーする機械語プログラムを作成し、テストベンチで全3バイトのコピー成功を検証せよ。

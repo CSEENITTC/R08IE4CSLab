@@ -18,9 +18,10 @@ object CpuState extends ChiselEnum {
       sStorePrep, sStore, sBranch = Value
 }
 
-// CPU設計 第2回 (Lab10): Load / Store 命令の実装 (スケルトン・メモリ外出し版)
+// CPU設計 第2回 (Lab10): Load / Store 命令の実装 (スケルトン・1Hzパルス en イネーブル対応)
 class Cpu extends Module {
   val io = IO(new Bundle {
+    val en       = Input(Bool())         // 1Hzパルス (OneHzGenerator.io.oneHzPulse)
     val run      = Input(Bool())
     val memAddr  = Output(UInt(8.W))
     val memWen   = Output(Bool())
@@ -65,7 +66,7 @@ class Cpu extends Module {
   val grEn     = WireDefault(false.B)
   val memWen   = WireDefault(false.B)
 
-  // TODO 2: switch(state) に LD / ST 制御を実装
+  // TODO 2: when(io.en) の中で switch(state) に LD / ST 制御を実装
   // TODO 3: レジスタ更新 (io.memRdata を参照) を実装
 
   io.memAddr  := mar
