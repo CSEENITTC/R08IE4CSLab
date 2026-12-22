@@ -2,7 +2,7 @@ import chisel3._
 import chisel3.util._
 import java.io.PrintWriter
 
-// トップモジュール: OneHzGenerator + Cpu + Memory256 を接続し、breakSw / stepSw で LED 表示を切り替える (Lab10)
+// トップモジュール: OneHzGenerator + Cpu + Memory256 を接続し、breakSw / stepSw で LED 表示を切り替える (Lab10 スケルトン)
 class TeCIO(val initHexFile: String = "mem_init.hex", val clkFreq: Int = 9000000) extends Module {
   val io = IO(new Bundle {
     val resetSw = Input(Bool())         // 外部リセットボタン (正論理: RESET_SW P120)
@@ -13,14 +13,6 @@ class TeCIO(val initHexFile: String = "mem_init.hex", val clkFreq: Int = 9000000
     val runLed  = Output(Bool())        // 1Hz点滅LED (RUN_LED P43)
     val addrLed = Output(UInt(8.W))     // ADDR_LED[7:0] (P94..P83)
     val dataLed = Output(UInt(8.W))     // DATA_LED[7:0] (P81..P58)
-    // テストベンチ観測用出力
-    val pc      = Output(UInt(8.W))
-    val ir      = Output(UInt(8.W))
-    val g0      = Output(UInt(8.W))
-    val g1      = Output(UInt(8.W))
-    val g2      = Output(UInt(8.W))
-    val sp      = Output(UInt(8.W))
-    val state   = Output(CpuState())
   })
 
   // 1. 1Hzパルス生成モジュール
@@ -51,15 +43,6 @@ class TeCIO(val initHexFile: String = "mem_init.hex", val clkFreq: Int = 9000000
   io.runLed  := ~oneHz.io.ledBlink
   io.addrLed := ~addrVal
   io.dataLed := ~dataVal
-
-  // 5. デバッグ出力
-  io.pc    := cpu.io.pc
-  io.ir    := cpu.io.ir
-  io.g0    := cpu.io.g0
-  io.g1    := cpu.io.g1
-  io.g2    := cpu.io.g2
-  io.sp    := cpu.io.sp
-  io.state := cpu.io.state
 }
 
 object VerilogGenerator extends App {
